@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String    @id @default(uuid())
+  firebaseUid    String    @unique
+  email          String    @unique
+  name           String?
+  profileImage   String?
+  streakCount    Int       @default(0)
+  lastActiveAt   DateTime?
+  createdAt      DateTime  @default(now())
+
+  // Gamification
+  xp             Int       @default(0)
+  dailyGoal      Int       @default(5)
+  streakFreezes  Int       @default(0)
+
+  savedWords      SavedWord[]
+  searchHistory   SearchHistory[]
+  achievements    Achievement[]
+  xpLogs          XPLog[]
+  dailyProgress   DailyProgress[]
+}
+
+model SavedWord {
+  id                 String    @id @default(uuid())
+  userId             String
+  word               String
+  meaning            String
+  pronunciation      String?
+  partOfSpeech       String?
+  exampleSentence    String?
+  contextSentence    String?
+  contextExplanation String?
+  translation        String?
+  difficultyLevel    String?
+  sourceUrl          String?
+  revisionLevel      Int       @default(0)
+  lastReviewed       DateTime?
+  nextReviewAt       DateTime?
+  createdAt          DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, word])
+  @@index([userId])
+  @@index([nextReviewAt])
+}
+
+model SearchHistory {
+  id           String   @id @default(uuid())
+  userId       String
+  searchedWord String
+  searchedAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model DictionaryCache {
+  id            String   @id @default(uuid())
+  word          String   @unique
+  definition    String
+  pronunciation String?
+  partOfSpeech  String?
+  examples      String[]
+  synonyms      String[]
+  cachedAt      DateTime @default(now())
+
+  @@index([word])
+}
+
+model AIDictionaryCache {
+  id                 String   @id @default(uuid())
+  word               String
+  contextHash        String   @unique
+  definition         String
+  contextExplanation String?
+  pronunciation      String?
+  partOfSpeech       String?
+  exampleSentence    String?
+  synonyms           String[]
+  translation        String?
+  difficultyLevel    String?
+  cachedAt           DateTime @default(now())
+
+  @@index([word])
+  @@index([contextHash])
+}
+
+// ─── Gamification Models ──────────────────────────────────────────────────────
+
+model Achievement {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String   // FIRST_WORD | STREAK_7 | STREAK_30 | WORDS_10 | WORDS_50 | WORDS_100 | MASTERED_10 | PERFECT_DAY
+  earnedAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type])
+  @@index([userId])
+}
+
+model XPLog {
+  id        String   @id @default(uuid())
+  userId    String
+  xp        Int
+  reason    String   // SAVE_WORD | DAILY_GOAL | FLASHCARD_KNEW | FLASHCARD_FORGOT | STREAK | ACHIEVEMENT
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model DailyProgress {
+  id           String   @id @default(uuid())
+  userId       String
+  date         DateTime @db.Date
+  wordsLearned Int      @default(0)
+  goalMet      Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@index([date])
+}

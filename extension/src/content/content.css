@@ -1,0 +1,12 @@
+/* Minimal styles injected into YouTube page for word highlighting */
+.tal-word {
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background 0.15s ease, color 0.15s ease;
+  padding: 1px 2px;
+}
+
+.tal-word:hover {
+  background: rgba(167, 139, 250, 0.25);
+  color: #c4b5fd;
+}

@@ -1,0 +1,24 @@
+# Dependency directories
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+**/dist/
+*.zip
+
+# Environment variables
+.env
+**/.env
+.env.development
+.env.production
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# IDE / Config files
+.vscode/
+.idea/
+.agents/
+.gemini/
