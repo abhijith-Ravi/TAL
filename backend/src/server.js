@@ -8,6 +8,7 @@ const revisionRoutes = require('./routes/revision');
 const authRoutes = require('./routes/auth');
 const prefetchRoutes = require('./routes/prefetch');
 const gamificationRoutes = require('./routes/gamification');
+const knowledgeRoutes = require('./routes/knowledge');
 
 const app = express();
 const PORT = config.port;
@@ -41,6 +42,7 @@ app.use('/api/words', wordsRoutes);
 app.use('/api/revision', revisionRoutes);
 app.use('/api/prefetch', prefetchRoutes);
 app.use('/api/gamification', gamificationRoutes);
+app.use('/api/knowledge', knowledgeRoutes);
 
 // Global error handler
 app.use((err, req, res, next) => {
