@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { API_BASE } from '../config';
+import KnowledgePanel from './KnowledgePanel';
 
 
 export default function WordTooltip({ word, context, onClose }) {
@@ -8,7 +9,7 @@ export default function WordTooltip({ word, context, onClose }) {
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [authToken, setAuthToken] = useState(null);
+  const [authToken, setAuthToken] = useState(undefined);
   const [targetLang, setTargetLang] = useState('english');
   const [xpToast, setXpToast] = useState(null); // { xp, achievement }
 
@@ -22,7 +23,7 @@ export default function WordTooltip({ word, context, onClose }) {
 
   // Fetch word definition once we have the token and language
   useEffect(() => {
-    if (authToken === null) return;
+    if (authToken === undefined) return;
     fetchDefinition();
   }, [authToken, targetLang, word]);
 
@@ -250,6 +251,7 @@ export default function WordTooltip({ word, context, onClose }) {
           )}
         </>
       )}
+      {!loading && <KnowledgePanel word={word} context={context} authToken={authToken} apiRequest={apiRequest} />}
     </div>
   );
 }

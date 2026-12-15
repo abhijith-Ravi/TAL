@@ -27,6 +27,7 @@ model User {
   achievements    Achievement[]
   xpLogs          XPLog[]
   dailyProgress   DailyProgress[]
+  knowledgeEvidence KnowledgeEvidence[]
 }
 
 model SavedWord {
@@ -136,4 +137,21 @@ model DailyProgress {
   @@unique([userId, date])
   @@index([userId])
   @@index([date])
+}
+
+model KnowledgeEvidence {
+  id           String   @id @default(uuid())
+  userId       String
+  topicId      String
+  questionId   String
+  concept      String
+  lastCorrect  Boolean
+  attempts     Int      @default(1)
+  correctCount Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId, topicId])
 }

@@ -20,8 +20,8 @@ export function createTooltip({ word, context, rect }) {
   shadowHost.style.cssText = `
     position: fixed;
     z-index: 2147483647;
-    left: ${Math.min(rect.left, window.innerWidth - 360)}px;
-    top: ${rect.top > 280 ? rect.top - 270 : rect.bottom + 10}px;
+    left: ${Math.max(0, Math.min(rect.left, window.innerWidth - 360))}px;
+    top: ${Math.max(8, Math.min(rect.top > 280 ? rect.top - 270 : rect.bottom + 10, window.innerHeight - 350))}px;
     pointer-events: all;
   `;
 
@@ -65,7 +65,9 @@ function getTooltipStyles() {
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
 
     .tal-card {
-      width: 340px;
+      width: min(340px, calc(100vw - 16px));
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
       background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
       border: 1px solid rgba(139, 92, 246, 0.3);
       border-radius: 16px;
